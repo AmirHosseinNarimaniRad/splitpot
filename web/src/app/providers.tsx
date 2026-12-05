@@ -1,4 +1,5 @@
 "use client";
+// Adapted from Aevum Starter Kit (MIT, PQA Labs), web/src/app/providers.tsx at e87bcff.
 
 import "@rainbow-me/rainbowkit/styles.css";
 import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
@@ -14,7 +15,7 @@ const theme = darkTheme({ accentColor: "#0257FF", borderRadius: "medium" });
 function RainbowKit({ children }: { children: ReactNode }) {
   const { net } = useNetwork();
   return (
-    <RainbowKitProvider initialChain={net.chain} locale="en-US" theme={theme} appInfo={{ appName: "Aevum Starter Kit" }}>
+    <RainbowKitProvider initialChain={net.chain} locale="en-US" theme={theme} appInfo={{ appName: "SplitPot" }}>
       {children}
     </RainbowKitProvider>
   );

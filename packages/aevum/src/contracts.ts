@@ -1,13 +1,9 @@
+// Adapted from Aevum Starter Kit (MIT, PQA Labs), packages/aevum/src/contracts.ts at e87bcff.
 import { parseAbi, type Address } from "viem";
 
-/** tUSD8 on Aevum testnet: a USDC-style token (FiatTokenV2) with 6 decimals, EIP-2612 and EIP-3009. */
+/** tUSD8 on Aevum testnet: a USDC-style token (FiatTokenV2) with 6 decimals. */
 export const TUSD8_ADDRESS: Address = "0x456569838f1d43009A91ebA4263147Afd7233483";
 export const TUSD8_DECIMALS = 6;
-
-/** EIP-712 domain of tUSD8. MockUSD8 (local) uses the same name and version. */
-export function tusd8Domain(chainId: number, verifyingContract: Address) {
-  return { name: "tUSD8", version: "2", chainId, verifyingContract } as const;
-}
 
 export const erc20Abi = parseAbi([
   "function name() view returns (string)",
@@ -20,23 +16,51 @@ export const erc20Abi = parseAbi([
   "event Transfer(address indexed from, address indexed to, uint256 value)",
 ]);
 
-export const eip3009Abi = parseAbi([
-  "function authorizationState(address authorizer, bytes32 nonce) view returns (bool)",
-  "function transferWithAuthorization(address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, bytes32 nonce, uint8 v, bytes32 r, bytes32 s)",
-  "function receiveWithAuthorization(address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, bytes32 nonce, uint8 v, bytes32 r, bytes32 s)",
+/** tUSD8's issuer controls. A blacklisted payee can never receive a pot's payout. */
+export const fiatTokenAbi = parseAbi([
+  "function isBlacklisted(address account) view returns (bool)",
+  "function paused() view returns (bool)",
 ]);
 
-/** ABI of contracts/src/Checkout.sol. */
-export const checkoutAbi = parseAbi([
+/** SplitPot.State, in contract order. */
+export const POT_STATES = ["Open", "Completed", "Expired"] as const;
+export type PotState = (typeof POT_STATES)[number];
+
+/** ABI of contracts/src/SplitPot.sol. */
+export const splitPotAbi = parseAbi([
+  "struct PotView { address payee; uint256 share; uint32 seats; uint64 deadline; uint32 paidCount; bool completed; uint8 state; uint256 total; string title; }",
   "function token() view returns (address)",
-  "function merchant() view returns (address)",
-  "function pay(bytes32 orderId, uint256 amount)",
-  "function payWithAuthorization(bytes32 orderId, address from, uint256 amount, uint256 validAfter, uint256 validBefore, uint8 v, bytes32 r, bytes32 s)",
-  "function authorizationNonce(bytes32 orderId) view returns (bytes32)",
-  "function isPaid(bytes32 orderId) view returns (bool)",
-  "function paymentOf(bytes32 orderId) view returns ((address payer, uint64 paidAt, uint256 amount))",
-  "event Paid(bytes32 indexed orderId, address indexed payer, uint256 amount)",
-  "error AlreadyPaid(bytes32 orderId)",
-  "error ZeroAmount()",
-  "error ZeroAddress()",
+  "function potCount() view returns (uint256)",
+  "function totalHeld() view returns (uint256)",
+  "function MIN_SEATS() view returns (uint32)",
+  "function MAX_SEATS() view returns (uint32)",
+  "function MIN_DURATION() view returns (uint64)",
+  "function MAX_DURATION() view returns (uint64)",
+  "function MAX_TITLE_BYTES() view returns (uint256)",
+  "function hasPaid(uint256 potId, address payer) view returns (bool)",
+  "function hasRefunded(uint256 potId, address payer) view returns (bool)",
+  "function stateOf(uint256 potId) view returns (uint8)",
+  "function getPot(uint256 potId) view returns (PotView)",
+  "function getPayers(uint256 potId) view returns (address[] payers, bool[] refunded)",
+  "function createPot(address payee, uint128 share, uint32 seats, uint64 deadline, string title) returns (uint256 potId)",
+  "function pay(uint256 potId)",
+  "function refund(uint256 potId)",
+  "event PotCreated(uint256 indexed potId, address indexed creator, address indexed payee, uint256 share, uint32 seats, uint64 deadline, string title)",
+  "event Paid(uint256 indexed potId, address indexed payer, uint32 paidCount)",
+  "event Completed(uint256 indexed potId, address indexed payee, uint256 total)",
+  "event Refunded(uint256 indexed potId, address indexed payer, uint256 amount)",
+  "error ZeroToken()",
+  "error PotNotFound(uint256 potId)",
+  "error InvalidPayee()",
+  "error InvalidShare()",
+  "error InvalidSeats()",
+  "error InvalidDeadline()",
+  "error TitleTooLong()",
+  "error NotOpen(uint256 potId)",
+  "error AlreadyPaid(uint256 potId)",
+  "error NotExpired(uint256 potId)",
+  "error NotPayer(uint256 potId)",
+  "error AlreadyRefunded(uint256 potId)",
+  "error ReentrancyGuardReentrantCall()",
+  "error SafeERC20FailedOperation(address token)",
 ]);

@@ -1,3 +1,4 @@
+// Adapted from Aevum Starter Kit (MIT, PQA Labs), web/src/lib/wagmi.ts at e87bcff.
 import { connectorsForWallets } from "@rainbow-me/rainbowkit";
 import {
   injectedWallet,
@@ -9,7 +10,7 @@ import type { Chain } from "viem";
 import { createConfig, http, type Transport } from "wagmi";
 import { networks, walletConnectProjectId } from "./env";
 
-const appName = "Aevum Starter Kit";
+const appName = "SplitPot";
 
 // With a WalletConnect project id: extension wallets + QR for mobile wallets.
 // Without one: any injected browser wallet (MetaMask, Rabby, …) still works.

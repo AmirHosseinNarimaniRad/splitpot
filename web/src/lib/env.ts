@@ -1,3 +1,4 @@
+// Adapted from Aevum Starter Kit (MIT, PQA Labs), web/src/lib/env.ts at e87bcff.
 import { isAddress, type Address, type Chain } from "viem";
 import { aevumFork, aevumTestnet, localAnvil } from "@aevum-kit/aevum";
 
@@ -8,9 +9,9 @@ export interface Network {
   /** Short name for the network switcher. */
   label: string;
   chain: Chain;
-  /** Your Checkout on this network, if you deployed one. */
-  checkout?: Address;
-  /** Only scan events from this block onward on the Activity page. */
+  /** SplitPot on this network, if deployed. */
+  splitPot?: Address;
+  /** Only scan events from this block onward (the My pots page). */
   deployBlock?: bigint;
   /** Explorer links only make sense on the real testnet. */
   hasExplorer: boolean;
@@ -25,7 +26,7 @@ const all: Record<NetworkKey, Network> = {
     key: "aevum",
     label: "Aevum testnet",
     chain: aevumTestnet,
-    checkout: address(process.env.NEXT_PUBLIC_CHECKOUT_AEVUM),
+    splitPot: address(process.env.NEXT_PUBLIC_SPLITPOT_AEVUM),
     deployBlock: block(process.env.NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM),
     hasExplorer: true,
   },
@@ -33,7 +34,7 @@ const all: Record<NetworkKey, Network> = {
     key: "fork",
     label: "Local fork",
     chain: aevumFork,
-    checkout: address(process.env.NEXT_PUBLIC_CHECKOUT_FORK),
+    splitPot: address(process.env.NEXT_PUBLIC_SPLITPOT_FORK),
     deployBlock: block(process.env.NEXT_PUBLIC_DEPLOY_BLOCK_FORK),
     hasExplorer: false,
   },
@@ -41,7 +42,7 @@ const all: Record<NetworkKey, Network> = {
     key: "local",
     label: "Local anvil",
     chain: localAnvil,
-    checkout: address(process.env.NEXT_PUBLIC_CHECKOUT_LOCAL),
+    splitPot: address(process.env.NEXT_PUBLIC_SPLITPOT_LOCAL),
     deployBlock: undefined,
     hasExplorer: false,
   },
@@ -71,5 +72,5 @@ export function networkByKey(key: string | null | undefined): Network | undefine
 
 export const walletConnectProjectId = process.env.NEXT_PUBLIC_WC_PROJECT_ID || undefined;
 
-/** Where the "Source" links and the clone command on the Docs page point. Override it for a fork or a preview deploy. */
+/** Where the header's GitHub link points. */
 export const repoUrl = (process.env.NEXT_PUBLIC_REPO_URL?.trim() || "https://github.com/qday-io/aevum-starter-kit").replace(/\.git$|\/+$/g, "");
