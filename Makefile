@@ -31,10 +31,13 @@ build: ## Compile contracts and check they are Shanghai-safe
 	cd contracts && forge build
 	node tools/check-shanghai.mjs contracts/out
 
+# forge exits 0 when no test matches, so each target first fails if it would run zero tests.
 test: ## Unit tests (local, no network)
+	set -o pipefail; cd contracts && forge test --list --json --no-match-path 'test/fork/*' | node ../tools/require-tests.mjs "unit tests"
 	cd contracts && forge test --no-match-path 'test/fork/*' -vv
 
 test-fork: ## Tests against the real tUSD8 on a local fork of Aevum (no funds needed)
+	set -o pipefail; cd contracts && forge test --list --json --match-path 'test/fork/*' | node ../tools/require-tests.mjs "fork tests"
 	cd contracts && forge test --match-path 'test/fork/*' --fork-url $(AEVUM_RPC) -vv
 
 check: build test test-fork ## Everything CI runs
