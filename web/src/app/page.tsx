@@ -126,6 +126,9 @@ export default function HomePage() {
             <Link className="btn big" href="/create">
               Create a pot
             </Link>
+            <Link className="btn big secondary" href="/pots">
+              My pots
+            </Link>
             <form onSubmit={openPot} className="row" style={{ gap: 8, alignItems: "center" }} aria-label="Open a pot">
               <label htmlFor="pot-id" className="fine">
                 or open pot #
