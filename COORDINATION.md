@@ -68,6 +68,7 @@ page needs. eth_getLogs is limited to 1000 blocks. Shanghai EVM only.
 ## Sync log (newest first)
 | Date UTC | Who | Task | Status | Notes, next step, needs |
 |---|---|---|---|---|
+| 2026-12-06 | A | A2 fix | done | Browser run on make fork (test wallet in the page, anvil accounts): create, pay, complete, race, approval reset, under-60 s lock, expire at the exact second, refund, My pots, About, not-found all pass. Fixed: countdown stuck on the first block; tx notice kept after an account switch. |
 | 2026-12-06 | A | A3 | done | About page (rules, trust, contract, credits; NEXT_PUBLIC_SOURCE_COMMIT links the source), plain-English errors for SplitPot, tUSD8, gas, nonce and RPC failures, My pots (1000-block chunks from the deploy block). PR open for feat/web. Next: A4 after B4. |
 | 2026-12-06 | A | A2 | done | Pot page from getPot/getPayers only; approve exactly one share; every tx simulated; Pay off under 60 s; countdown from latest block time; unused-approval reset. Complete, expire+refund and last-seat race run on make fork. Next: A3. |
 | 2026-12-06 | A | A1 | done | feat/web: Home and Create pages, header GitHub link from NEXT_PUBLIC_REPO_URL, faucet link without /en. Create tested on make fork (pot created, PotCreated read). make check and pnpm build pass. Next: A2 Pot page. |
