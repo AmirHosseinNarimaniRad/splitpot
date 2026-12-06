@@ -221,6 +221,7 @@ table.data td.right, table.data th.right { text-align: right; }
 .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .status-pill.good { background: var(--good-chip); color: var(--good); }
 .status-pill.warn { background: var(--warn-chip); color: var(--warn); }
+.status-pill.open { background: var(--accent-soft); color: var(--accent-text); }
 .empty { padding: 36px 20px; text-align: center; color: var(--text-muted); }
 
 /* ---------- docs ---------- */
