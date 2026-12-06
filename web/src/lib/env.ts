@@ -72,5 +72,8 @@ export function networkByKey(key: string | null | undefined): Network | undefine
 
 export const walletConnectProjectId = process.env.NEXT_PUBLIC_WC_PROJECT_ID || undefined;
 
-/** Where the header's GitHub link points. */
-export const repoUrl = (process.env.NEXT_PUBLIC_REPO_URL?.trim() || "https://github.com/qday-io/aevum-starter-kit").replace(/\.git$|\/+$/g, "");
+/** Where the header's GitHub link points. Unset: the header shows no GitHub link. */
+export const repoUrl: string | undefined = process.env.NEXT_PUBLIC_REPO_URL?.trim().replace(/\.git$|\/+$/g, "") || undefined;
+
+/** The web faucet (tQDAY and tUSD8). The site picks the language itself. */
+export const FAUCET_URL = "https://faucet.qday.info";

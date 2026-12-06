@@ -11,6 +11,7 @@ import { useNetwork } from "@/lib/network";
 
 const links = [
   { href: "/", label: "Home" },
+  { href: "/create", label: "Create a pot" },
 ];
 
 export function Header() {
@@ -38,10 +39,12 @@ export function Header() {
             })}
           </nav>
           <div className="topbar-end">
-            <a className="gh-link" href={repoUrl} target="_blank" rel="noreferrer" title="Source code on GitHub">
-              <GitHubIcon />
-              <span>GitHub</span>
-            </a>
+            {repoUrl && (
+              <a className="gh-link" href={repoUrl} target="_blank" rel="noreferrer" title="Source code on GitHub">
+                <GitHubIcon />
+                <span>GitHub</span>
+              </a>
+            )}
             {networks.length > 1 && (
               <div className="net-switch" role="radiogroup" aria-label="Network">
                 {networks.map((n) => (
