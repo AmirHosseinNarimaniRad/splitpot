@@ -12,6 +12,7 @@ import { useNetwork } from "@/lib/network";
 const links = [
   { href: "/", label: "Home" },
   { href: "/create", label: "Create a pot" },
+  { href: "/about", label: "About" },
 ];
 
 export function Header() {

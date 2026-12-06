@@ -75,5 +75,10 @@ export const walletConnectProjectId = process.env.NEXT_PUBLIC_WC_PROJECT_ID || u
 /** Where the header's GitHub link points. Unset: the header shows no GitHub link. */
 export const repoUrl: string | undefined = process.env.NEXT_PUBLIC_REPO_URL?.trim().replace(/\.git$|\/+$/g, "") || undefined;
 
+/** The commit SplitPot was deployed from (full or short hash). The About page links the source at it. */
+export const sourceCommit: string | undefined = /^[0-9a-f]{7,40}$/i.test(process.env.NEXT_PUBLIC_SOURCE_COMMIT?.trim() ?? "")
+  ? process.env.NEXT_PUBLIC_SOURCE_COMMIT!.trim()
+  : undefined;
+
 /** The web faucet (tQDAY and tUSD8). The site picks the language itself. */
 export const FAUCET_URL = "https://faucet.qday.info";
