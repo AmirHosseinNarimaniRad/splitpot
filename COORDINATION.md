@@ -66,4 +66,5 @@ page needs. eth_getLogs is limited to 1000 blocks. Shanghai EVM only.
 
 ## Sync log (newest first)
 | Date UTC | Who | Task | Status | Notes, next step, needs |
+| 2026-12-06 | A | A1 | done | feat/web: Home and Create pages, header GitHub link from NEXT_PUBLIC_REPO_URL, faucet link without /en. Create tested on make fork (pot created, PotCreated read). make check and pnpm build pass. Next: A2 Pot page. |
 | 2026-12-06 | A | Setup | done | Repo, contract, tests, CI done. Next: A1 web, B1 invariants. |
