@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Abi, Address, ContractFunctionArgs, ContractFunctionName, Hash, TransactionReceipt } from "viem";
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 import { explain } from "./errors";
@@ -32,6 +32,8 @@ export function useTx() {
   const client = usePublicClient({ chainId: net.chain.id });
   const { writeContractAsync } = useWriteContract();
   const [state, setState] = useState<TxState>({ phase: "idle" });
+  // A result belongs to the account that sent it. Clear it when the wallet switches account or network.
+  useEffect(() => setState({ phase: "idle" }), [account, net.chain.id]);
 
   const send = useCallback(
     async <abi extends Abi, name extends ContractFunctionName<abi, "nonpayable" | "payable">>(
