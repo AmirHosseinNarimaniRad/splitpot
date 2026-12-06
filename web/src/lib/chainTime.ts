@@ -12,7 +12,9 @@ import { useNetwork } from "./network";
  */
 export function useChainNow(): { now: number | undefined; blockNumber: bigint | undefined } {
   const { net } = useNetwork();
-  const block = useBlock({ chainId: net.chain.id, watch: true });
+  // Poll with a query interval, not `watch`: wagmi restarts its block watcher on every render,
+  // and this hook re-renders every second, so a watcher would never reach its first poll.
+  const block = useBlock({ chainId: net.chain.id, query: { refetchInterval: 4000 } });
   const seen = useRef<{ number: bigint; timestamp: number; at: number } | undefined>(undefined);
   const [tick, setTick] = useState(0);
 
