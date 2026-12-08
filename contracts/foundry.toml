@@ -19,3 +19,9 @@ local = "http://127.0.0.1:8545"
 
 [fmt]
 line_length = 110
+
+[invariant]
+# Each call runs several checks, so the Foundry defaults (256 runs x 500 calls) take minutes.
+# 128 x 250 still reaches completed and refunded pots in every run.
+runs = 128
+depth = 250
