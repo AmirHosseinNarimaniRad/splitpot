@@ -3,8 +3,8 @@
 SplitPot is a group checkout on QDay Aevum testnet (chain `44005`). One person creates a
 pot: who gets paid, the share each person pays in tUSD8, how many seats, and a deadline.
 Each address pays one share. The payment that fills the last seat sends the full total to the
-payee in the same transaction. If the deadline passes before every seat is filled, each payer
-takes their own share back.
+payee in the same transaction. If the deadline passes before every seat is filled, nothing happens
+automatically: each payer can withdraw their own share.
 
 ---
 
@@ -16,8 +16,8 @@ takes their own share back.
    Nothing can be edited afterwards.
 2. Each address pays exactly one share, exactly once, per pot.
 3. The payment that fills the last seat sends `share × seats` to the payee in the same transaction.
-4. If the deadline passes before the pot is full, each payer withdraws their own share. Nobody
-   can withdraw for anyone else.
+4. If the deadline passes before the pot is full, nothing happens automatically: each payer can
+   withdraw their own share. Nobody can withdraw for anyone else.
 5. There is no owner or admin, no fees, no pausing by us, no upgradeability, no gasless mode and
    no AI features.
 6. The contract targets the Shanghai EVM: `evm_version = "shanghai"`, and `tools/check-shanghai.mjs`
@@ -241,7 +241,7 @@ Each item below says what happens and how we handle it, and the test IDs after i
 - **What happens:** the last payment reverts as a whole, including the payer's `transferFrom`, the
   push to `payers` and every other state change. The pot stays at `seats − 1` and `Open`, and nobody
   can complete it while the cause lasts. If the payee is still blocked at the deadline, the pot becomes
-  `Expired` and every payer takes their own share back.
+  `Expired`, and each payer can withdraw their own share.
 - **Why not let the payee pull the money instead:** rule 3 requires the payout in the same transaction.
   An atomic payout also means a pot is never marked `Completed` without the payee being paid.
 - **In the UI:** the Create page calls `isBlacklisted(payee)` on tUSD8 and refuses a blacklisted payee.
@@ -252,9 +252,9 @@ Each item below says what happens and how we handle it, and the test IDs after i
 
 ### 5.2 tUSD8 is paused or upgraded by its issuer
 
-- **Paused:** `pay`, the payout and `refund` all revert while it lasts. Nothing is lost: every
-  balance and flag stays the same, and everything works again after the unpause. If the pause
-  outlasts a pot's deadline, that pot can only expire, and the payers withdraw after the unpause.
+- **Paused:** `pay`, the payout and `refund` all revert while it lasts. No balance or flag
+  changes, and everything works again after the unpause. If the pause outlasts a pot's deadline,
+  that pot can only expire, and each payer can withdraw their own share after the unpause.
 - **Upgraded:** the issuer could change how the token behaves, for example by adding fees or
   freezing our contract. That's a trust assumption we can't remove. It's documented on the About page.
 - Tests: U-22.
@@ -414,7 +414,7 @@ Fork tests use the real tUSD8 on `make fork`.
 | ID | Test |
 |---|---|
 | U-20 | Payee blacklisted before the last payment: the last `pay` reverts, the count stays `seats − 1`, and the payer keeps their tokens |
-| U-21 | The same pot after the deadline: every payer gets their refund |
+| U-21 | The same pot after the deadline: each payer can withdraw their own share |
 | U-22 | Token paused: `pay` and `refund` revert. After the unpause, a refund on an expired pot works, and paying an open pot works |
 | U-23 | One payer blacklisted: their refund reverts, the others' refunds still work, and theirs works after unblacklisting |
 
@@ -507,7 +507,7 @@ ISO 8601 (`2026-12-09 18:00 UTC`) next to a relative countdown.
      - deadline, between 10 minutes and 30 days from now, entered and shown in UTC
      - title, up to 64 bytes
    - Shows a live summary: "N people pay X tUSD8 each. Y tUSD8 goes to <payee> when the last seat is
-     paid. If it isn't full by <deadline>, everyone takes their share back."
+     paid. If it isn't full by <deadline>, each payer can withdraw their own share."
    - After the transaction, it reads the new id from the `PotCreated` event in the receipt and opens
      `/pot/<id>`.
 3. **Pot (`/pot/[id]`)**, read entirely from `getPot`, `getPayers`, `hasPaid` and the token's
