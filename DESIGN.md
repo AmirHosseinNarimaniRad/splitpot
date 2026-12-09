@@ -329,8 +329,12 @@ Each item below says what happens and how we handle it, and the test IDs after i
 ### 5.10 Many addresses, strangers and spam pots
 
 - **One person, many addresses:** someone can fill several seats from different addresses. We can't
-  stop that without an allowlist, which the rules exclude, and it's harmless: they pay real shares,
-  and filling seats only gets the payee paid.
+  stop that without an allowlist, which the rules exclude. Filling *every* seat only gets the payee
+  paid, but it isn't harmless: by filling all but one seat with throwaway addresses, one person can
+  keep the real group from completing the pot until the deadline. They pay a real share for each seat,
+  and nobody loses money, because every payer, the real ones included, can refund after the deadline.
+  The pot itself is spoiled, though, and the group has to start a new one. The UI tells people to
+  share a pot's link only with the group that should pay into it.
 - **Strangers:** any address can pay into a public pot. The Pot page lists every payer from `getPayers`.
 - **Spam or phishing pots:** anyone can create a pot with a misleading title. The UI shows the title as
   plain text (React escapes it), always shows the full payee address with an explorer link, and says

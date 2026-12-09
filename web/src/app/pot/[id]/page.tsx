@@ -310,7 +310,10 @@ export default function PotPage() {
 
           <div className="card info">
             <h2>Share this pot</h2>
-            <p className="sub">Send the link to everyone who should pay.</p>
+            <p className="sub">
+              Send the link only to the people who should pay. Anyone with the link can take a seat, and the pot completes only when every seat
+              is paid.
+            </p>
             <button type="button" className="btn secondary block" onClick={copyLink}>
               {copied ? "Link copied" : "Copy link"}
             </button>
