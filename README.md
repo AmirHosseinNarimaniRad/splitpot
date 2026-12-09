@@ -65,6 +65,21 @@ Every hash below was checked with `cast receipt` against `https://rpc-test.qday.
 | #2 | 2 of 3 seats paid, expired, both payers refunded | create [`0x3717ec7d…`](https://explorer-test.qday.info/tx/0x3717ec7dc6253fc9fb43d3f24a21dfb717ac6faaa85c727b6872602be18b6a15); pay [`0x9f812eff…`](https://explorer-test.qday.info/tx/0x9f812effa8f7f834188ade6ca5c22bfe0b464ba7e8b50827e7c8eb43621a31d5), [`0x6b241af4…`](https://explorer-test.qday.info/tx/0x6b241af49e9af1dbfcaa1145107c784765a5e3676131ff86378895396d917f35); refund [`0x5154a97f…`](https://explorer-test.qday.info/tx/0x5154a97f8234ac734c88bf53ed57e7a557bd2dd11c8fae8f05a93ec001b542fc), [`0x8e434d0d…`](https://explorer-test.qday.info/tx/0x8e434d0d37f565a4e6cea94fcea5c652c2e87fadab059fdf31965c80d754c8d5) |
 | #3 | Race for the last of 2 seats: one payment won, the other reverted | create [`0xbc103ef6…`](https://explorer-test.qday.info/tx/0xbc103ef69466c5086ee5b14554fd20aa2c8d53f9c38a55db5183f87eda1d7723); winning pay [`0x9034e352…`](https://explorer-test.qday.info/tx/0x9034e352d3adce8e75a18eadd48d96c746a8e22f0a997a27233578b33265b2ac); reverted pay [`0x428875ca…`](https://explorer-test.qday.info/tx/0x428875caafcdb4d015e5a1f8d16d76c0b37ba319094f7fed99f7d09ce26d4418) (status 0) |
 
+**Through the live web app with MetaMask** (pot #5 "test2", 2 seats, share 0.0002 tUSD8, total
+0.0004 tUSD8; the payee is account 1, which also paid a seat, as the rules allow):
+
+| Step | Account | Transaction | What the chain shows |
+|---|---|---|---|
+| Create pot #5 | 1 | [`0x1c5bb4d9…`](https://explorer-test.qday.info/tx/0x1c5bb4d964a0f29cba6d4b3974c2abd36b865c860ab66043e189878f66085964) | block 5305851, `createPot` |
+| Approve one share | 1 | [`0x433f0a7a…`](https://explorer-test.qday.info/tx/0x433f0a7a855af9fca291fd7a14473eece610bfe005006cd9fbf639108c6ee008) | block 5305873, allowance of exactly 0.0002 tUSD8 |
+| Pay | 1 | [`0x1c42cdaf…`](https://explorer-test.qday.info/tx/0x1c42cdaf864dd498e7ab33f9cfcc9532e29d64c9c2f18ae45eaa020f162c249c) | block 5305902, 0.0002 tUSD8 into SplitPot |
+| Approve one share | 2 | [`0xee4c8e6d…`](https://explorer-test.qday.info/tx/0xee4c8e6d26fb847ff8a7c084906dcaf753130fed057bc4102b6ebf0f662aa86e) | block 5306104, allowance of exactly 0.0002 tUSD8 |
+| Pay, last seat | 2 | [`0x2cf69179…`](https://explorer-test.qday.info/tx/0x2cf691797ba1187c7645441cfa0a27a118249e521795c11282e6d1a901dade66) | block 5306120, 0.0002 tUSD8 into SplitPot and 0.0004 tUSD8 to the payee in the same transaction |
+
+Afterwards `getPot(5)` reports Completed with 2 of 2 seats paid, `getPayers(5)` lists both accounts,
+the payee's tUSD8 balance rose by exactly 0.0004 in block 5306120, and account 2's leftover allowance
+is 0.
+
 ## Run it locally
 
 You need [Node 22+](https://nodejs.org), [pnpm](https://pnpm.io/installation) 10 and
