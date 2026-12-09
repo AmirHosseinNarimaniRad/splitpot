@@ -74,12 +74,12 @@ if [ "$MODE" = fork ]; then
 fi
 
 echo
-echo "== Funding the payers from the deployer (0.2 tQDAY and 1 tUSD8 each)"
+echo "== Funding the payers from the deployer (0.2 tQDAY and 0.3 tUSD8 each)"
 for pair in "payer1 $P1" "payer2 $P2" "payer3 $P3"; do
   set -- $pair
   send deployer "$2" --value 0.2ether
   log "  tQDAY to $1" "$HASH"
-  send deployer "$TOKEN" "transfer(address,uint256)" "$2" 1000000
+  send deployer "$TOKEN" "transfer(address,uint256)" "$2" 300000
   log "  tUSD8 to $1" "$HASH"
 done
 
