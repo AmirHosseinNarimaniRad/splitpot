@@ -120,7 +120,7 @@ export default function HomePage() {
           <p className="lede">
             Create a pot: who gets paid, the share each person pays in {token.symbol}, how many seats and a deadline. Everyone pays their
             share from their own wallet. The payment that fills the last seat sends the full total to the payee in the same transaction. If
-            the pot isn&apos;t full by the deadline, each payer takes their own share back. No admin, no fees, no edits.
+            the pot isn&apos;t full by the deadline, each payer can withdraw their own share. No admin, no fees, no edits.
           </p>
           <div className="row" style={{ marginTop: 24, gap: 12 }}>
             <Link className="btn big" href="/create">

@@ -9,11 +9,12 @@ Splitting a bill usually means one person pays the whole thing up front and then
 for weeks. SplitPot turns it around: one person creates a pot that says who gets paid, how much each
 person owes and by when. Everyone pays their own share into the pot, and the moment the last seat is
 paid, the full total goes to the payee in that same transaction. If the group doesn't fill the pot in
-time, nobody is stuck: after the deadline, each payer takes their own share back. There is no owner,
-no fee and no admin key; the rules are fixed when the pot is created.
+time, the money isn't stuck with anyone: after the deadline, each payer can withdraw their own share.
+There is no owner, no fee and no admin key; the rules are fixed when the pot is created.
 
-**Live demo:** the link will be added here once the Vercel deployment is confirmed. To use it you need a
-browser wallet on Aevum testnet with tQDAY for gas and tUSD8.
+**Live demo:** https://splitpot-pi.vercel.app/ (Aevum testnet; you need a browser wallet with tQDAY for gas and tUSD8).
+Sample pots: [#1](https://splitpot-pi.vercel.app/pot/1) completed, [#2](https://splitpot-pi.vercel.app/pot/2) expired and refunded,
+[#5](https://splitpot-pi.vercel.app/pot/5) completed through the web app.
 
 ---
 
@@ -26,9 +27,10 @@ browser wallet on Aevum testnet with tQDAY for gas and tUSD8.
 3. **The last payer pays the payee, atomically:** the payment that fills the last seat sends
    `share × seats` to the payee in the same transaction. If that transfer fails, the whole payment
    reverts, so a pot is never marked complete without the payee being paid.
-4. **Per-payer refunds after the deadline:** if the pot isn't full by the deadline, each payer calls
-   `refund(potId)` to take back their own share. Nobody can refund for someone else, and one payer
-   who can't receive tokens doesn't block the others.
+4. **Per-payer refunds after the deadline:** if the pot isn't full by the deadline, nothing happens
+   automatically. Each payer can call `refund(potId)` to withdraw their own share, whenever they like.
+   Nobody can refund for someone else, and one payer who can't receive tokens doesn't block the others.
+   The gas spent on approving and paying isn't refunded.
 5. **No owner, no fees, no upgradeability:** no admin functions, no pausing by us, no proxy, no
    `selfdestruct`, no `delegatecall`.
 
@@ -113,10 +115,14 @@ Counts from `make check` on 2026-12-09 (all passing):
 
 | Kind | Count | Where |
 |---|---|---|
-| Unit | 39 | `contracts/test/SplitPot.t.sol`, IDs U-01 to U-63 in [DESIGN.md](DESIGN.md#6-test-list) |
+| Unit | 39 | `contracts/test/SplitPot.t.sol`: 38 with IDs from U-01 to U-63, plus a constructor check (see below) |
 | Fuzz | 2 (256 runs each) | same file, Z-1 and Z-2 |
 | Invariant | 5 (128 runs × 250 calls) | `contracts/test/invariant/SplitPotInvariant.t.sol`, I-1 to I-5, plus 3 tests of the handler itself |
 | Fork, against the real tUSD8 | 3 | `contracts/test/fork/SplitPotFork.t.sol`, F-1 to F-3 |
+
+Unit test IDs are grouped by area, so the numbers have gaps on purpose: the tens digit is the area
+(U-0x creating, U-1x paying, U-2x token failures, U-3x donations, U-4x refunds, U-5x reentrancy,
+U-6x views) and the last digit counts within it. The full list is in [DESIGN.md](DESIGN.md#6-test-list).
 
 The invariant handler creates pots, pays, refunds, warps time and donates tokens at random. The
 invariants check that the contract always holds what it owes, that `totalHeld` matches the unsettled
@@ -132,8 +138,9 @@ the bytecode for opcodes that Aevum's Shanghai EVM doesn't support.
   fee-on-transfer or rebasing token would break the accounting, so don't deploy it with one.
 - **A pot can be blocked with throwaway addresses.** There is no allowlist, so one person can fill all
   but one seat from many addresses, each paying a real share, and keep a real group from filling the
-  pot until the deadline. Nobody loses money (every payer can refund after the deadline), but the pot
-  is spoiled. Share the link only with people you trust, and see [DESIGN.md 5.10](DESIGN.md#510-many-addresses-strangers-and-spam-pots).
+  pot until the deadline. Everyone's share stays locked in the contract until then. After the deadline
+  each payer can withdraw their own share, as long as tUSD8 isn't paused and the payer isn't
+  blacklisted; the gas they spent isn't refunded. Share the link only with people you trust, and see [DESIGN.md 5.10](DESIGN.md#510-many-addresses-strangers-and-spam-pots).
 - **tUSD8 can pause, blacklist or be upgraded.** It's an upgradeable, pausable FiatToken. Its issuer
   can freeze every transfer (payments, payouts and refunds revert until the unpause), block transfers
   to or from a blacklisted address, or change the token's code. SplitPot can't prevent any of this.
@@ -144,8 +151,8 @@ the bytecode for opcodes that Aevum's Shanghai EVM doesn't support.
 
 - **Namak** ([AmirHosseinNarimaniRad](https://github.com/AmirHosseinNarimaniRad)): the SplitPot
   contract with its unit, fuzz and fork tests, the web app, and the docs.
-- **[iStormrage](https://github.com/iStormrage)**: an independent review of the contract and the
-  design, the invariant tests, the Aevum deployment and the on-chain test flows.
+- **[iStormrage](https://github.com/iStormrage)**: an independent code review of the contract and
+  the design (a review by a teammate, not a professional security audit), the invariant tests, the Aevum deployment and the on-chain test flows.
 
 The project was built with AI assistance: both of us worked with AI coding agents, and the contract,
 its unit tests and the web app were written with Claude Code. The git history shows who committed each change.

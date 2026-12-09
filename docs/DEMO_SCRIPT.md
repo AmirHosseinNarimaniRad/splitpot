@@ -1,6 +1,6 @@
 # SplitPot: 3-minute demo script
 
-Live app: LIVE_URL_TBD. Network: Aevum testnet (chain 44005). Wallet: MetaMask with account 1
+Live app: https://splitpot-pi.vercel.app/. Network: Aevum testnet (chain 44005). Wallet: MetaMask with account 1
 (`0xf86BBA4ACd745F9921444377BB02C6d0680Ef8D6`) and account 2 (`0x5f87701edfe681d1b8DF41d2B8a6651688DFF3B0`).
 
 **Pots to use** (all checked on-chain on 2026-12-09):
@@ -26,10 +26,10 @@ Live app: LIVE_URL_TBD. Network: Aevum testnet (chain 44005). Wallet: MetaMask w
 | 0:00–0:20 | Problem | Home page `/`. | "Splitting a bill means one person pays everything and then chases five friends for weeks. SplitPot flips it: everyone pays their own share, and the payee only gets paid when the whole group has paid." |
 | 0:20–0:50 | Create a pot | `/create`: type a title ("Dinner"), paste the payee address, share `0.0002`, seats `2`, a deadline 20 minutes out. Point at the live summary line. Click Create, confirm in MetaMask, land on `/pot/<new id>`. | "The payee, the share, the seats and the deadline are fixed when the pot is created. Nobody can edit it later, not even me." |
 | 0:50–1:35 | Last payer pays the payee atomically | Open `/pot/5`: Completed, 2 / 2, both payers listed. Then the explorer tab for `0x2cf69179…`: two tUSD8 transfers, 0.0002 from account 2 to SplitPot and 0.0004 from SplitPot to the payee. (Or, with the optional prepared pot: as account 2, click "Approve 0.0002 tUSD8", confirm, click "Pay 0.0002 tUSD8", confirm, and watch it turn Completed.) | "Each payer approves exactly one share, never unlimited. The payment that fills the last seat also sends the whole total to the payee, in the same transaction. There's no claim step and no moment where a middleman holds the money." |
-| 1:35–2:05 | Expired pot, per-person refund | After 2026-12-10 18:00 UTC: `/pot/4` shows Expired. As account 1, click "Withdraw my share (0.0001 tUSD8)", confirm; the page says "Refunded" and the payer row gets the "refunded" tag. Before then: `/pot/2`, Expired, both payers tagged "refunded". | "If the group doesn't fill the pot in time, nobody is stuck. After the deadline each payer takes back their own share, one by one. Nobody can refund for someone else, and one blocked payer can't block the rest." |
+| 1:35–2:05 | Expired pot, per-person refund | After 2026-12-10 18:00 UTC: `/pot/4` shows Expired. As account 1, click "Withdraw my share (0.0001 tUSD8)", confirm; the page says "Refunded" and the payer row gets the "refunded" tag. Before then: `/pot/2`, Expired, both payers tagged "refunded". | "If the group doesn't fill the pot in time, nothing happens automatically, but nobody is stuck either: after the deadline each payer can withdraw their own share. Nobody can refund for someone else, and one blocked payer can't block the rest." |
 | 2:05–2:30 | Safety design | `/about`, scroll through the rules and trust section. Then show the test table in the README on GitHub. | "There's no owner, no admin key, no fee and no upgrade. Five invariants run on random sequences of creates, payments, refunds and time jumps, and check that the contract always holds what it owes and that every transfer moves exactly the right amount, plus fork tests against the real tUSD8." |
 | 2:30–2:50 | Tech and honest limits | README, Limitations section. | "It's a Solidity contract on Aevum's Shanghai EVM with a Next.js and wagmi front end, built on the Aevum Starter Kit. Honest limits: testnet only and unaudited; tUSD8's issuer can pause or blacklist; and with no allowlist, someone could fill seats with throwaway addresses to block a pot, though everyone still gets refunded." |
-| 2:50–3:00 | Close | Home page with the live URL visible. | "SplitPot: everyone pays their share, the payee gets paid the moment the pot is full, and everyone gets their money back if it isn't. The link is in the description." |
+| 2:50–3:00 | Close | Home page with the live URL visible. | "SplitPot: everyone pays their share, the payee gets paid the moment the pot is full, and if it isn't full in time, each payer can withdraw their own share. The link is in the description." |
 
 ---
 
@@ -53,15 +53,16 @@ to trust tUSD8's issuer (see below) and the fact that the contract is unaudited.
 
 **What are the tUSD8 risks?**
 tUSD8 is an upgradeable, pausable FiatToken. Its issuer can pause all transfers (payments, payouts and
-refunds revert until the unpause; nothing is lost), blacklist an address (a blacklisted payee blocks
-completion, so the pot expires and everyone refunds; a blacklisted payer can't refund until unblocked,
+refunds revert until the unpause, and shares stay locked in the contract until then), blacklist an address (a blacklisted payee blocks
+completion, so the pot expires and each payer can withdraw their share; a blacklisted payer can't refund until unblocked,
 and nobody else is affected), or upgrade the token's code. SplitPot can't prevent any of that; it's
 listed on the About page and in the README.
 
 **Can someone grief a pot?**
 Yes, with throwaway addresses: one person can fill all but one seat and keep the real group from
-completing it. They pay a real share per seat and everyone can refund after the deadline, so nobody
-loses money, but the pot is spoiled. Fixing it needs an allowlist, which we left out to keep pots
+completing it. They pay a real share per seat. Everyone's share stays locked until the deadline;
+then each payer can withdraw their own share (if tUSD8 isn't paused and they aren't blacklisted), but
+the gas is gone and the pot is spoiled. Fixing it needs an allowlist, which we left out to keep pots
 shareable by link.
 
 **What happens at the exact deadline second?**
