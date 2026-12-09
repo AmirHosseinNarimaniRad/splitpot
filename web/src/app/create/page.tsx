@@ -2,7 +2,7 @@
 
 import { fiatTokenAbi, splitPotAbi } from "@aevum-kit/aevum";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { getAddress, isAddress, isAddressEqual, parseEventLogs, parseUnits, zeroAddress, type Address } from "viem";
 import { useAccount, useReadContract } from "wagmi";
 import { useToken } from "@/components/useToken";
@@ -35,6 +35,15 @@ function defaultDeadline(): { date: string; time: string } {
   return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
 }
 
+/**
+ * False while rendering on the server and during hydration, true afterwards. This page is prerendered at
+ * build time, so anything computed from the clock must wait for it, or React reports a hydration mismatch.
+ */
+const noSubscribe = () => () => {};
+function useMounted(): boolean {
+  return useSyncExternalStore(noSubscribe, () => true, () => false);
+}
+
 function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
   useEffect(() => {
@@ -52,6 +61,7 @@ export default function CreatePage() {
   const token = useToken();
   const router = useRouter();
   const now = useNow();
+  const mounted = useMounted();
   const tx = useTx();
 
   const [payee, setPayee] = useState("");
@@ -226,9 +236,9 @@ export default function CreatePage() {
               </div>
               <div className="line muted">
                 <span>Deadline</span>
-                <span className="num">{deadlineTs !== undefined ? formatUtc(deadlineTs) : "—"}</span>
+                <span className="num">{mounted && deadlineTs !== undefined ? formatUtc(deadlineTs) : "—"}</span>
               </div>
-              {deadlineTs !== undefined && deadlineTs > now && (
+              {mounted && deadlineTs !== undefined && deadlineTs > now && (
                 <div className="line muted">
                   <span />
                   <span className="fine">in {formatDuration(deadlineTs - now)}</span>
@@ -246,7 +256,7 @@ export default function CreatePage() {
             {formValid && total !== undefined && payeeAddress && deadlineTs !== undefined && (
               <p className="check-detail" style={{ marginTop: 14 }} aria-live="polite">
                 {seatsNum} people pay {money(shareUnits!)} each. {money(total)} goes to <span className="mono">{short(payeeAddress)}</span> when the last
-                seat is paid. If it isn&apos;t full by {formatUtc(deadlineTs)}, everyone takes their share back.
+                seat is paid. If it isn&apos;t full by {formatUtc(deadlineTs)}, each payer can withdraw their own share.
               </p>
             )}
           </div>
