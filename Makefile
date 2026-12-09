@@ -65,6 +65,7 @@ deploy-fork: ## Deploy SplitPot (real tUSD8) to `make fork`
 
 deploy-aevum: ## Deploy SplitPot to Aevum testnet. Needs ACCOUNT=<keystore name> (see README)
 	@test -n "$(ACCOUNT)" || (echo "Set ACCOUNT=<name>. Create one with: cast wallet import <name> --interactive" && exit 1)
+	@test "$$(cast chain-id --rpc-url $(AEVUM_RPC))" = "44005" || (echo "$(AEVUM_RPC) is not Aevum testnet (chain 44005). Not deploying." && exit 1)
 	cd contracts && forge script script/Deploy.s.sol --rpc-url $(AEVUM_RPC) --broadcast --legacy --account $(ACCOUNT)
 
 mint: ## `make anvil` only: mint AMOUNT MockUSD8 to TO. Needs SPLITPOT=<address>
