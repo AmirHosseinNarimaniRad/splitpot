@@ -15,6 +15,7 @@ There is no owner, no fee and no admin key; the rules are fixed when the pot is 
 **Live demo:** https://splitpot-pi.vercel.app/ (Aevum testnet; you need a browser wallet with tQDAY for gas and tUSD8).
 Sample pots: [#1](https://splitpot-pi.vercel.app/pot/1) completed, [#2](https://splitpot-pi.vercel.app/pot/2) expired and refunded,
 [#5](https://splitpot-pi.vercel.app/pot/5) completed through the web app.
+The contract source is [verified on the Aevum explorer](https://explorer-test.qday.info/address/0xAFda5F1dd2fD797bE0b101756267Fa826CA410b2?tab=contract).
 
 ---
 
