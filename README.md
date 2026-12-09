@@ -12,7 +12,8 @@ paid, the full total goes to the payee in that same transaction. If the group do
 time, nobody is stuck: after the deadline, each payer takes their own share back. There is no owner,
 no fee and no admin key; the rules are fixed when the pot is created.
 
-**Live demo:** LIVE_URL_TBD (Aevum testnet; you need a browser wallet with tQDAY for gas and tUSD8)
+**Live demo:** the link will be added here once the Vercel deployment is confirmed. To use it you need a
+browser wallet on Aevum testnet with tQDAY for gas and tUSD8.
 
 ---
 
@@ -48,8 +49,9 @@ stuck or be abused, is in [DESIGN.md](DESIGN.md).
 | Source | [`contracts/src/SplitPot.sol` at `de327d9`](https://github.com/AmirHosseinNarimaniRad/splitpot/blob/de327d93ca71a03116304b6867e09c6f79ede9ed/contracts/src/SplitPot.sol) (the file hasn't changed since) |
 | Token | tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483`, 6 decimals |
 
-The deployed runtime bytecode matches a local `forge build` of that source, apart from the immutable
-token address.
+The source is [verified on the explorer](https://explorer-test.qday.info/address/0xAFda5F1dd2fD797bE0b101756267Fa826CA410b2?tab=contract)
+(Blockscout, full match: solc 0.8.24, EVM `shanghai`, optimizer on with 200 runs, constructor argument
+the tUSD8 address).
 
 ### Transactions on Aevum testnet
 
@@ -59,13 +61,9 @@ Every hash below was checked with `cast receipt` against `https://rpc-test.qday.
 
 | Pot | What happened | Transactions |
 |---|---|---|
-| [#1](LIVE_URL_TBD/pot/1) | 3 of 3 seats paid; the last payment sent 0.3 tUSD8 to the payee | create `0xec57f6c41bdee65a78f0251de70ea5859a836ce0b12acfdf3cdca49b17d30716`; pay `0x3e3604472f2af6c86ac15bc79df1452c3a6dbf8c166ec132ad539b1ff9c7458e`, `0x77627854fb50f2abf358f64a0a54ab60f6150686db299c5d5aebbbf4fdeb501b`, `0x775cd5da3d3e61b3f80f1ccde5f6607720bc03479391a5606f41f33a10f6b4db` |
-| [#2](LIVE_URL_TBD/pot/2) | 2 of 3 seats paid, expired, both payers refunded | create `0x3717ec7dc6253fc9fb43d3f24a21dfb717ac6faaa85c727b6872602be18b6a15`; pay `0x9f812effa8f7f834188ade6ca5c22bfe0b464ba7e8b50827e7c8eb43621a31d5`, `0x6b241af49e9af1dbfcaa1145107c784765a5e3676131ff86378895396d917f35`; refund `0x5154a97f8234ac734c88bf53ed57e7a557bd2dd11c8fae8f05a93ec001b542fc`, `0x8e434d0d37f565a4e6cea94fcea5c652c2e87fadab059fdf31965c80d754c8d5` |
-| [#3](LIVE_URL_TBD/pot/3) | Race for the last of 2 seats: one payment won, the other reverted | create `0xbc103ef69466c5086ee5b14554fd20aa2c8d53f9c38a55db5183f87eda1d7723`; winning pay `0x9034e352d3adce8e75a18eadd48d96c746a8e22f0a997a27233578b33265b2ac`; reverted pay `0x428875caafcdb4d015e5a1f8d16d76c0b37ba319094f7fed99f7d09ce26d4418` (status 0) |
-
-**Through the live web app with MetaMask:**
-
-WALLET_TEST_TBD
+| #1 | 3 of 3 seats paid; the last payment sent 0.3 tUSD8 to the payee | create [`0xec57f6c4…`](https://explorer-test.qday.info/tx/0xec57f6c41bdee65a78f0251de70ea5859a836ce0b12acfdf3cdca49b17d30716); pay [`0x3e360447…`](https://explorer-test.qday.info/tx/0x3e3604472f2af6c86ac15bc79df1452c3a6dbf8c166ec132ad539b1ff9c7458e), [`0x77627854…`](https://explorer-test.qday.info/tx/0x77627854fb50f2abf358f64a0a54ab60f6150686db299c5d5aebbbf4fdeb501b), [`0x775cd5da…`](https://explorer-test.qday.info/tx/0x775cd5da3d3e61b3f80f1ccde5f6607720bc03479391a5606f41f33a10f6b4db) |
+| #2 | 2 of 3 seats paid, expired, both payers refunded | create [`0x3717ec7d…`](https://explorer-test.qday.info/tx/0x3717ec7dc6253fc9fb43d3f24a21dfb717ac6faaa85c727b6872602be18b6a15); pay [`0x9f812eff…`](https://explorer-test.qday.info/tx/0x9f812effa8f7f834188ade6ca5c22bfe0b464ba7e8b50827e7c8eb43621a31d5), [`0x6b241af4…`](https://explorer-test.qday.info/tx/0x6b241af49e9af1dbfcaa1145107c784765a5e3676131ff86378895396d917f35); refund [`0x5154a97f…`](https://explorer-test.qday.info/tx/0x5154a97f8234ac734c88bf53ed57e7a557bd2dd11c8fae8f05a93ec001b542fc), [`0x8e434d0d…`](https://explorer-test.qday.info/tx/0x8e434d0d37f565a4e6cea94fcea5c652c2e87fadab059fdf31965c80d754c8d5) |
+| #3 | Race for the last of 2 seats: one payment won, the other reverted | create [`0xbc103ef6…`](https://explorer-test.qday.info/tx/0xbc103ef69466c5086ee5b14554fd20aa2c8d53f9c38a55db5183f87eda1d7723); winning pay [`0x9034e352…`](https://explorer-test.qday.info/tx/0x9034e352d3adce8e75a18eadd48d96c746a8e22f0a997a27233578b33265b2ac); reverted pay [`0x428875ca…`](https://explorer-test.qday.info/tx/0x428875caafcdb4d015e5a1f8d16d76c0b37ba319094f7fed99f7d09ce26d4418) (status 0) |
 
 ## Run it locally
 
@@ -126,15 +124,16 @@ the bytecode for opcodes that Aevum's Shanghai EVM doesn't support.
   to or from a blacklisted address, or change the token's code. SplitPot can't prevent any of this.
 - **Fork tests in CI run with `continue-on-error`,** because the public Aevum RPC is sometimes down. A
   green CI tick therefore doesn't prove they passed; check the step's log.
-- **The contract isn't verified on the explorer yet.** Use the source link above; the bytecode check
-  is described under Deployment.
 
 ## Who built what
 
-- **Namak:** the web app and UI, the docs and the Vercel deployment.
-- **iStormrage:** the contracts, the invariant tests, the security review and the Aevum deployment.
+- **Namak** ([AmirHosseinNarimaniRad](https://github.com/AmirHosseinNarimaniRad)): the SplitPot
+  contract with its unit, fuzz and fork tests, the web app, and the docs.
+- **[iStormrage](https://github.com/iStormrage)**: an independent review of the contract and the
+  design, the invariant tests, the Aevum deployment and the on-chain test flows.
 
-Both of us worked with AI coding agents. The git history shows who committed what.
+The project was built with AI assistance: both of us worked with AI coding agents, and the contract,
+its unit tests and the web app were written with Claude Code. The git history shows who committed each change.
 
 ## Credits and license
 
