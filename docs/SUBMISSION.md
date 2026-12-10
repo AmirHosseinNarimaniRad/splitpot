@@ -1,6 +1,6 @@
 # DoraHacks submission: ready-to-paste fields
 
-Fill in the video placeholder (VIDEO_URL_TBD) before pasting. Nothing here has been submitted.
+Nothing here has been submitted yet.
 
 ## Project name
 
@@ -68,7 +68,7 @@ chunks from the deploy block.
 
 - Live app: https://splitpot-pi.vercel.app/
 - Repository: https://github.com/AmirHosseinNarimaniRad/splitpot
-- Demo video: VIDEO_URL_TBD
+- Demo video: https://youtu.be/GqcendY9VIw
 
 ## Team
 
